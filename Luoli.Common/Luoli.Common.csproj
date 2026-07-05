@@ -11,6 +11,7 @@
     <Authors>Luoli</Authors>
     <Description>Luoli 通用基础类库：结构化日志、校验、中介者、全局异常处理、标准API响应、Prometheus指标、S3对象存储</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

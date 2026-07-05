@@ -22,7 +22,7 @@ public class ApiResponse<T>
 /// </summary>
 public class ApiResponse : ApiResponse<object?>
 {
-    public static new ApiResponse Success(string msg = "Success")
+    public static ApiResponse Success(string msg = "Success")
         => new() { Ok = true, Msg = msg, ErrorCode = ErrorCodes.Success };
 
     public static new ApiResponse Fail(int errorCode, string? msg = null)
