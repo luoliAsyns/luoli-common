@@ -18,7 +18,7 @@ public class DemoService
     {
         using var op = _logger.BeginTimed(
             @event: "GetGreeting",
-            content: "获取问候语",
+            content: "Get greeting",
             input: new { Name = name });
         var result = $"Hello, {name ?? "World"}!";
         op.Complete(result);

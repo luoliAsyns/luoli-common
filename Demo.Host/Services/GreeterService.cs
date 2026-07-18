@@ -21,7 +21,7 @@ public class GreeterService : Greeter.GreeterBase
     {
         using var op = _logger.BeginTimed(
             @event: "grpc.say_hello",
-            content: "gRPC 问候请求",
+            content: "gRPC greet request",
             input: new { request.Name });
 
         var reply = new HelloReply
