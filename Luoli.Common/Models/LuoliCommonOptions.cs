@@ -6,7 +6,7 @@ namespace Luoli.Common.Models;
 /// <summary>
 /// AddLuoliCommon 配置入口。
 /// </summary>
-public class LuoliCommonOptions
+public class Options
 {
     /// <summary>
     /// 应用名称，用于日志 AppName 字段和 Prometheus 标签。

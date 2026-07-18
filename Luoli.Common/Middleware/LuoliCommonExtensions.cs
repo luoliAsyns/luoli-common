@@ -21,9 +21,9 @@ public static class LuoliCommonExtensions
     /// </summary>
     public static WebApplicationBuilder AddLuoliCommon(
         this WebApplicationBuilder builder,
-        Action<LuoliCommonOptions> configure)
+        Action<Options> configure)
     {
-        var options = new LuoliCommonOptions();
+        var options = new Options();
         configure(options);
 
         // 1. 结构化日志
@@ -62,11 +62,14 @@ public static class LuoliCommonExtensions
     }
 
     /// <summary>
-    /// 注册 Luoli.Common 中间件管线：异常处理、Metrics 端点、Prometheus HTTP 指标。
+    /// 注册 Luoli.Common 中间件管线：TraceId、异常处理、Metrics 端点、Prometheus HTTP 指标。
     /// </summary>
     public static WebApplication UseLuoliCommon(this WebApplication app)
     {
-        // 全局异常处理中间件（优先级最高）
+        // TraceId 中间件（最外层，确保最早设置 TraceId）
+        app.UseMiddleware<TraceIdMiddleware>();
+
+        // 全局异常处理中间件
         app.UseMiddleware<ExceptionMiddleware>();
 
         // Prometheus HTTP 请求指标采集

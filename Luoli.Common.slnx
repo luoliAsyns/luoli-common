@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="Luoli.Common/Luoli.Common.csproj" />
+  <Project Path="Demo.Host/Demo.Host.csproj" />
+  <Project Path="Luoli.Common.Tests/Luoli.Common.Tests.csproj" />
 </Solution>
