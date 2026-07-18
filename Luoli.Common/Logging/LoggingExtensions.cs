@@ -39,27 +39,44 @@ public static class LoggingExtensions
     /// <summary>
     /// 结构化日志（瞬时操作，无 CostTime）。
     /// </summary>
+    /// <param name="logger"></param>
+    /// <param name="event">事件标识，如 "UserLogin"、"OrderCreated"</param>
+    /// <param name="content">日志内容描述</param>
+    /// <param name="input">输入参数</param>
+    /// <param name="output">输出结果</param>
+    /// <param name="context">上下文信息</param>
+    /// <param name="sourceFile"></param>
     public static void LogStructured(
         this ILogger logger,
+        string @event,
         string content,
         object? input = null,
         object? output = null,
+        string context = "",
         [CallerFilePath] string sourceFile = "")
     {
         logger.LogInformation(
-            "{Content} {@Input} {@Output} {SourceFile}",
-            content, input, output, sourceFile);
+            "{Event} {Content} {@Input} {@Output} {Context} {SourceFile}",
+            @event, content, input, output, context, sourceFile);
     }
 
     /// <summary>
     /// 开始一个带耗时的结构化日志操作。使用 using 包裹，结束时调用 Complete()。
     /// </summary>
+    /// <param name="logger"></param>
+    /// <param name="event">事件标识，如 "UserLogin"、"OrderCreated"</param>
+    /// <param name="content">日志内容描述</param>
+    /// <param name="input">输入参数</param>
+    /// <param name="context">上下文信息</param>
+    /// <param name="sourceFile"></param>
     public static TimedOperation BeginTimed(
         this ILogger logger,
+        string @event,
         string content,
         object? input = null,
+        string context = "",
         [CallerFilePath] string sourceFile = "")
     {
-        return new TimedOperation(logger, content, input, sourceFile);
+        return new TimedOperation(logger, @event, content, input, context, sourceFile);
     }
 }

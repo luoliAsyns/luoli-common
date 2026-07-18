@@ -1,4 +1,5 @@
 using Demo.Host;
+using FastEndpoints;
 using Luoli.Common.Logging;
 using Luoli.Common.Middleware;
 using Luoli.Common.Models;
@@ -15,11 +16,14 @@ builder.AddLuoliCommon(options =>
     };
 });
 
+// FastEndpoints
+builder.Services.AddFastEndpoints();
+
 // 注册 Demo 服务
 builder.Services.AddSingleton<DemoService>();
 
 var app = builder.Build();
 
 app.UseLuoliCommon();
-app.MapControllers();
+app.UseLuoliFastEndpoints();
 app.Run();

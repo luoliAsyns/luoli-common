@@ -9,9 +9,9 @@
 | 结构化日志 | Serilog + File Sink（本地） + 可选 Loki Sink |
 | 校验 | FluentValidation，自动扫描 Validator |
 | 中介者 | MediatR，自动扫描 Handler |
-| 全局异常处理 | 统一 errorCode，BusinessException / ValidationException / 未知异常分级处理 |
+| 全局异常处理 | 统一 errorCode，BusinessException / ValidationException / 未知异常 → ApiResponse |
 | TraceId 中间件 | 自动生成或透传 X-Trace-Id |
-| 标准 API 响应 | `ApiResponse<T>` 泛型统一包装，ActionFilter 自动转换 |
+| 标准 API 响应 | `ApiResponse<T>` 统一包装，FastEndpoints 校验错误自动适配 |
 | Prometheus 指标 | Runtime 指标 + `/metrics` 端点 |
 | S3 对象存储 | `IObjectStorage` 抽象，AWS SDK 实现，兼容 MinIO/RustFS |
 | FastEndpoints | 统一版本依赖（不做注册，由业务项目自行使用） |
@@ -25,7 +25,7 @@ Luoli.Common/
 │   ├── Logging/           # Serilog 配置、结构化日志、TimedOperation
 │   ├── Validation/        # FluentValidation 注册扩展
 │   ├── Mediator/          # MediatR 注册扩展
-│   ├── Middleware/        # ExceptionMiddleware, TraceIdMiddleware, ApiResponseFilter, LuoliCommonExtensions
+│   ├── Middleware/        # ExceptionMiddleware, TraceIdMiddleware, LuoliCommonExtensions
 │   ├── Metrics/           # Prometheus Runtime 指标
 │   └── Storage/           # IObjectStorage, S3ObjectStorage, S3Options
 ├── Demo.Host/             # Demo WebAPI，演示 Common 用法
@@ -83,10 +83,10 @@ app.Run();
 
 ```csharp
 // 瞬时日志
-logger.LogStructured("UserLogin", input: new { userId }, output: new { ok = true });
+logger.LogStructured("UserLogin", "用户登录", input: new { userId }, output: new { ok = true });
 
 // 带耗时操作
-using var op = logger.BeginTimed("OrderProcess", input: new { orderId });
+using var op = logger.BeginTimed("OrderProcess", "订单处理", input: new { orderId });
 await DoWorkAsync();
 op.Complete(output: new { status = "done" });
 ```
@@ -104,7 +104,7 @@ op.Complete(output: new { status = "done" });
 
 ## API 响应格式
 
-`ApiResponse<T>` 是唯一的响应包装类型（已移除 `ApiListResponse<T>`，列表直接使用 `ApiResponse<List<T>>`）：
+统一使用 `ApiResponse<T>` 格式：
 
 ```json
 {
@@ -114,6 +114,11 @@ op.Complete(output: new { status = "done" });
   "errorCode": 0
 }
 ```
+
+- 成功：Endpoints 返回 `ApiResponse<T>.Success(data)`
+- 校验失败：FastEndpoints `Errors.ResponseBuilder` → `ApiResponse.Fail(1000, ...)`
+- 业务异常：`ExceptionMiddleware` 捕获 → `ApiResponse.Fail(errorCode, ...)`
+- 未知异常：`ExceptionMiddleware` → `ApiResponse.Fail(2000, "Internal Server Error")`
 
 ## S3 对象存储
 

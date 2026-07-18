@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace Luoli.Common.Middleware;
 
 /// <summary>
-/// 全局异常处理中间件。捕获所有未处理异常，转换为标准 ApiResponse 格式。
+/// 全局异常处理中间件。捕获所有未处理异常，转换为 ApiResponse 格式。
 /// </summary>
 public class ExceptionMiddleware
 {
@@ -35,6 +35,15 @@ public class ExceptionMiddleware
     private async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
         var response = context.Response;
+
+        // 如果响应已开始则无法修改
+        if (response.HasStarted)
+        {
+            _logger.LogWarning(exception, "Response already started, cannot write error response");
+            return;
+        }
+
+        response.Clear();
         response.ContentType = "application/json; charset=utf-8";
 
         var (statusCode, apiResponse) = exception switch
@@ -46,12 +55,10 @@ public class ExceptionMiddleware
 
         response.StatusCode = statusCode;
 
-        var json = JsonSerializer.Serialize(apiResponse, new JsonSerializerOptions
+        await response.WriteAsync(JsonSerializer.Serialize(apiResponse, new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        });
-
-        await response.WriteAsync(json);
+        }));
     }
 
     private (int statusCode, ApiResponse apiResponse) HandleBusinessException(BusinessException ex)
@@ -76,18 +83,8 @@ public class ExceptionMiddleware
 
     private (int statusCode, ApiResponse apiResponse) HandleUnknownException(HttpContext context, Exception ex)
     {
-        var dump = new
-        {
-            TraceId = context.TraceIdentifier,
-            RequestPath = $"{context.Request.Method} {context.Request.Path}",
-            Headers = context.Request.Headers.ToDictionary(h => h.Key, h => h.Value.ToString()),
-            Exception = ex.GetType().FullName,
-            ex.Message,
-            ex.StackTrace,
-            InnerException = ex.InnerException?.ToString()
-        };
-
-        _logger.LogError(ex, "Unhandled exception: {@ExceptionDump}", dump);
+        _logger.LogError(ex, "Unhandled exception: {RequestPath} {ExceptionType}",
+            $"{context.Request.Method} {context.Request.Path}", ex.GetType().FullName);
         MetricsExtensions.IncrementExceptions(ErrorCodes.InternalError, ex.GetType().Name);
 
         return (StatusCodes.Status500InternalServerError,

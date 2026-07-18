@@ -16,7 +16,10 @@ public class DemoService
 
     public string GetGreeting(string? name)
     {
-        using var op = _logger.BeginTimed("GetGreeting", new { Name = name });
+        using var op = _logger.BeginTimed(
+            @event: "GetGreeting",
+            content: "获取问候语",
+            input: new { Name = name });
         var result = $"Hello, {name ?? "World"}!";
         op.Complete(result);
         return result;

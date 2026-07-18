@@ -42,20 +42,14 @@ public static class LuoliCommonExtensions
         // 4. Prometheus Metrics + Runtime 指标
         builder.Services.AddLuoliMetrics(options.AppName);
 
-        // 5. ApiResponseFilter（全局 Action Filter）
-        builder.Services.AddControllers(cfg =>
-        {
-            cfg.Filters.Add<ApiResponseFilter>();
-        });
-
-        // 6. S3 对象存储（可选）
+        // 5. S3 对象存储（可选）
         if (options.S3 != null)
         {
             builder.Services.AddSingleton<IObjectStorage>(_ =>
                 new S3ObjectStorage(options.S3));
         }
 
-        // 7. 保存 Options 到 DI
+        // 6. 保存 Options 到 DI
         builder.Services.AddSingleton(options);
 
         return builder;

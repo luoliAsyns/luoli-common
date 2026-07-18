@@ -9,17 +9,21 @@ namespace Luoli.Common.Logging;
 public class TimedOperation : IDisposable
 {
     private readonly ILogger _logger;
+    private readonly string _event;
     private readonly string _content;
     private readonly object? _input;
+    private readonly string _context;
     private readonly string _sourceFile;
     private readonly Stopwatch _sw;
     private bool _completed;
 
-    public TimedOperation(ILogger logger, string content, object? input, string sourceFile)
+    public TimedOperation(ILogger logger, string @event, string content, object? input, string context, string sourceFile)
     {
         _logger = logger;
+        _event = @event;
         _content = content;
         _input = input;
+        _context = context;
         _sourceFile = sourceFile;
         _sw = Stopwatch.StartNew();
     }
@@ -33,8 +37,8 @@ public class TimedOperation : IDisposable
         _completed = true;
         _sw.Stop();
         _logger.LogInformation(
-            "{Content} {@Input} {@Output} {CostTime} {SourceFile}",
-            _content, _input, output, _sw.ElapsedMilliseconds, _sourceFile);
+            "{Event} {Content} {@Input} {@Output} {Context} {CostTime}ms {SourceFile}",
+            _event, _content, _input, output, _context, _sw.ElapsedMilliseconds, _sourceFile);
     }
 
     /// <summary>
@@ -46,8 +50,8 @@ public class TimedOperation : IDisposable
         {
             _sw.Stop();
             _logger.LogWarning(
-                "{Content} {@Input} {CostTime} {SourceFile} - Operation incomplete (disposed without Complete)",
-                _content, _input, _sw.ElapsedMilliseconds, _sourceFile);
+                "{Event} {Content} {@Input} {Context} {CostTime}ms {SourceFile} - Operation incomplete (disposed without Complete)",
+                _event, _content, _input, _context, _sw.ElapsedMilliseconds, _sourceFile);
         }
     }
 }
