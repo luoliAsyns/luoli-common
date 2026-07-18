@@ -7,4 +7,6 @@ obj/
 logs/
 .superpowers/
 .claude/
-docs/
+docs
+CLAUDE.md
+
