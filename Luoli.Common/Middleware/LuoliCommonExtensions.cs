@@ -30,7 +30,8 @@ public static class LuoliCommonExtensions
         if (options.Logging != null)
         {
             builder.Host.UseSerilog((ctx, lc) =>
-                lc.ConfigureLuoliLogging(options.Logging, options.AppName));
+                lc.ConfigureLuoliLogging(options.Logging, options.AppName)
+                  .Enrich.WithProperty("service", options.AppName));
         }
 
         // 2. FluentValidation

@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+import "google/protobuf/any.proto";
+
+option csharp_namespace = "Luoli.Common.Grpc";
+
+package luoli.common;
+
+// 统一 gRPC 响应，与 HTTP ApiResponse {data, ok, msg, code} 一致
+message GrpcResponse {
+  google.protobuf.Any data = 1;
+  bool ok = 2;
+  string msg = 3;
+  int32 code = 4;
+}

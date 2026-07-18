@@ -1,4 +1,5 @@
 using Demo.Host;
+using Demo.Host.Services;
 using FastEndpoints;
 using Luoli.Common.Logging;
 using Luoli.Common.Middleware;
@@ -19,6 +20,9 @@ builder.AddLuoliCommon(options =>
 // FastEndpoints
 builder.Services.AddFastEndpoints();
 
+// gRPC
+builder.Services.AddGrpc();
+
 // 注册 Demo 服务
 builder.Services.AddSingleton<DemoService>();
 
@@ -26,4 +30,8 @@ var app = builder.Build();
 
 app.UseLuoliCommon();
 app.UseLuoliFastEndpoints();
+
+// gRPC 端点
+app.MapGrpcService<GreeterService>();
+
 app.Run();

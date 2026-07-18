@@ -12,4 +12,12 @@
     <ProjectReference Include="..\Luoli.Common\Luoli.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" Version="2.70.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="Protos\demo.proto" GrpcServices="Server" AdditionalImportDirs="..\Luoli.Common\Protos" />
+  </ItemGroup>
+
 </Project>

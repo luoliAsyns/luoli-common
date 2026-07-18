@@ -9,7 +9,7 @@ public class ErrorEndpoint : EndpointWithoutRequest
 {
     public override void Configure()
     {
-        Get("/demo/error");
+        Get("/api/v1/demo/error");
         AllowAnonymous();
         Description(d => d.WithTags("Demo"));
     }

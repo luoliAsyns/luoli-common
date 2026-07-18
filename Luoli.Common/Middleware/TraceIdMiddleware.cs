@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
+using Serilog;
+using Serilog.Context;
 
 namespace Luoli.Common.Middleware;
 
 /// <summary>
 /// TraceId 中间件：确保每个 HTTP 请求都携带 X-Trace-Id。
-/// 如果请求头中已存在则透传，否则生成一个新的 GUID。
-/// 响应头中始终包含 X-Trace-Id。
+/// 同时将 track_id 注入 Serilog LogContext，使后续所有日志自动携带。
 /// </summary>
 public class TraceIdMiddleware
 {
@@ -30,6 +31,9 @@ public class TraceIdMiddleware
 
         context.Response.Headers[header] = traceId!;
 
-        await _next(context);
+        using (LogContext.PushProperty("track_id", traceId!))
+        {
+            await _next(context);
+        }
     }
 }

@@ -9,7 +9,7 @@ public class ItemsEndpoint : EndpointWithoutRequest
 {
     public override void Configure()
     {
-        Get("/demo/items");
+        Get("/api/v1/demo/items");
         AllowAnonymous();
         Description(d => d.WithTags("Demo"));
     }

@@ -17,7 +17,7 @@ public class HelloEndpoint : EndpointWithoutRequest
 
     public override void Configure()
     {
-        Get("/demo/hello");
+        Get("/api/v1/demo/hello");
         AllowAnonymous();
         Description(d => d.WithTags("Demo"));
     }

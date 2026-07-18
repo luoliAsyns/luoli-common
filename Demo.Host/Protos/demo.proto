@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+import "common.proto";
+
+option csharp_namespace = "Demo.Host.Grpc";
+
+package demo.host;
+
+service Greeter {
+  rpc SayHello (HelloRequest) returns (luoli.common.GrpcResponse);
+}
+
+message HelloRequest {
+  string name = 1;
+}
+
+message HelloReply {
+  string message = 1;
+}
